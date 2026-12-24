@@ -1,5 +1,6 @@
-# Launch the lean Android emulator. Options:  -Cold (ignore snapshot)  -Ram 4096  -Cores 6
-param([switch]$Cold, [int]$Ram = 3072, [int]$Cores = 4)
+# Launch the lean Android emulator.
+# Options:  -Cold (ignore snapshot)  -Ram 4096  -Cores 6  -HttpProxy http://127.0.0.1:8118
+param([switch]$Cold, [int]$Ram = 3072, [int]$Cores = 4, [string]$HttpProxy)
 $ErrorActionPreference = 'Stop'
 
 $Sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
@@ -14,6 +15,7 @@ if ((& $Adb devices) -match '^emulator-\d+\s+device') {
 
 $emuArgs = @('-avd', 'lite', '-memory', $Ram, '-cores', $Cores, '-gpu', 'host', '-no-boot-anim')
 if ($Cold) { $emuArgs += '-no-snapshot-load' }
+if ($HttpProxy) { $emuArgs += @('-http-proxy', $HttpProxy) }
 
 Start-Process -FilePath $Emu -ArgumentList $emuArgs -WindowStyle Hidden
 Write-Host 'Starting Android...'
