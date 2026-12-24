@@ -1,6 +1,6 @@
 # Launch the lean Android emulator.
-# Options:  -Cold (ignore snapshot)  -Ram 4096  -Cores 6  -HttpProxy http://127.0.0.1:8118
-param([switch]$Cold, [int]$Ram = 3072, [int]$Cores = 4, [string]$HttpProxy)
+# Options:  -Cold (ignore snapshot)  -Ram 4096  -Cores 6  -HttpProxy http://127.0.0.1:8118  -SoftGpu (software rendering)
+param([switch]$Cold, [int]$Ram = 3072, [int]$Cores = 4, [string]$HttpProxy, [switch]$SoftGpu)
 $ErrorActionPreference = 'Stop'
 
 $Sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
@@ -13,7 +13,8 @@ if ((& $Adb devices) -match '^emulator-\d+\s+device') {
     return
 }
 
-$emuArgs = @('-avd', 'lite', '-memory', $Ram, '-cores', $Cores, '-gpu', 'host', '-no-boot-anim')
+$gpu = if ($SoftGpu) { 'swiftshader_indirect' } else { 'host' }
+$emuArgs = @('-avd', 'lite', '-memory', $Ram, '-cores', $Cores, '-gpu', $gpu, '-no-boot-anim')
 if ($Cold) { $emuArgs += '-no-snapshot-load' }
 if ($HttpProxy) { $emuArgs += @('-http-proxy', $HttpProxy) }
 
